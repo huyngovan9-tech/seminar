@@ -90,7 +90,7 @@
   button.leader-dat{ border-color: var(--green); color: var(--green); }
   button.leader-chuadat{ border-color: var(--red); color: var(--red); }
   button.lock-btn{ border-color: var(--yellow); color: var(--yellow); }
-  
+
   .login-overlay{ text-align:center; padding: 50px 20px; background: var(--board-2); border-radius:8px; border: 1px dashed var(--line); margin-top:30px; }
   .history-box{ background: rgba(0,0,0,0.2); padding: 10px; border-radius: 4px; margin-top: 10px; font-size: 11px; max-height: 120px; overflow-y: auto; }
   .history-item{ margin-bottom: 4px; border-bottom: 1px dotted var(--line); padding-bottom: 2px; }
@@ -171,7 +171,6 @@ async function handleCredentialResponse(response) {
 
 async function fetchBoardData() {
   try {
-    // Chuyển sang dùng POST thay vì GET URL Params
     const data = await sendRequest({ action: "get_data" });
 
     if (data.status === "unauthorized") {
@@ -289,13 +288,14 @@ function toggleCard(id) {
   if (openCardId) document.getElementById("card-" + openCardId).classList.add("open");
 }
 
+// FIX: URL /exec của Apps Script luôn trả 302 redirect. Theo chuẩn Fetch API,
+// khi trình duyệt gặp 302 trên một request POST, nó tự đổi thành GET và bỏ
+// body — đó là lý do doPost() không bao giờ nhận được dữ liệu. Giải pháp:
+// gửi thẳng GET với toàn bộ payload nằm trong query string.
 async function sendRequest(payload) {
   payload.id_token = currentUser.idToken;
-  const res = await fetch(WEBAPP_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload)
-  });
+  const url = WEBAPP_URL + "?payload=" + encodeURIComponent(JSON.stringify(payload));
+  const res = await fetch(url);
   return await res.json();
 }
 
