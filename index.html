@@ -128,7 +128,6 @@
 </div>
 
 <script>
-// ⚠️ DÁN URL WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO ĐÂY
 const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwz4L82EBqjt15oy_TpJGnTsK9cnSdmhS0M8wZje-sOYcnDaZUbOWhHPezFZq7pW8ZlKQ/exec";
 const CLIENT_ID = "975934739190-hugu3aiavdop9t25ougqb9indau0if11.apps.googleusercontent.com";
 
@@ -150,6 +149,11 @@ function parseJwt(token) {
 }
 
 async function handleCredentialResponse(response) {
+  if (!response || !response.credential) {
+    alert("Không nhận được phản hồi đăng nhập từ Google!");
+    return;
+  }
+
   currentUser.idToken = response.credential;
   const decoded = parseJwt(response.credential);
   currentUser.email = decoded.email;
@@ -167,8 +171,8 @@ async function handleCredentialResponse(response) {
 
 async function fetchBoardData() {
   try {
-    const res = await fetch(`${WEBAPP_URL}?id_token=${encodeURIComponent(currentUser.idToken)}`);
-    const data = await res.json();
+    // Chuyển sang dùng POST thay vì GET URL Params
+    const data = await sendRequest({ action: "get_data" });
 
     if (data.status === "unauthorized") {
       alert("Đăng nhập hết hạn hoặc không hợp lệ!");
